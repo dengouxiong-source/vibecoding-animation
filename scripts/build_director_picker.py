@@ -88,7 +88,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeCoding Animation · 341 画风 × 124 镜头卡离线选镜台</title>
+<title>VibeCoding Animation · 201 实景画风 × 124 镜头卡选镜台</title>
 <style>
 :root {
   --bg: #0c0f17; --panel: #141926; --panel2: #1b2234; --ink: #eef2ff; --muted: #93a0bd;
@@ -242,8 +242,8 @@ input[type="search"] { width: min(320px, 100%); }
   <div class="wrap">
     <div class="head-row">
       <div>
-        <h1>🎬 VibeCoding Animation <span class="badge">341 画风 × 124 镜头卡</span></h1>
-        <p class="sub">全开源离线导演选镜台：融合 <b>video-shotcraft</b>（Remotion 镜头配方）与 <b>code-animation-prompts</b>（341 种画风与 196 张实景静帧）。勾选后一键复制指令给 AI，零随机出片。</p>
+        <h1>🎬 VibeCoding Animation <span class="badge">201 实景画风 × 124 镜头卡</span></h1>
+        <p class="sub">全开源可视化导演选镜台：201 种 100% 带实景参考图的画风 × 124 张 Remotion 镜头配方卡。勾选后一键复制指令给 AI，零随机出片。</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <a class="btn" href="https://vincentwei1021.github.io/video-shotcraft/" target="_blank">▶ 在线看 150 条动态样片</a>
@@ -256,7 +256,7 @@ input[type="search"] { width: min(320px, 100%); }
 <div class="tabs">
   <div class="wrap">
     <div class="tab-row" id="tabRow">
-      <button class="tab active" data-tab="style">🎨 1. 视觉画风 <span class="cnt" id="cnt-style">341</span></button>
+      <button class="tab active" data-tab="style">🎨 1. 视觉画风 <span class="cnt" id="cnt-style">201</span></button>
       <button class="tab" data-tab="opening">🎬 2. 开场镜头 <span class="cnt" id="cnt-opening">11</span></button>
       <button class="tab" data-tab="mid">🎥 3. 中段运镜与展示 <span class="cnt" id="cnt-mid">92</span></button>
       <button class="tab" data-tab="transition">⚡ 4. 转场方式 <span class="cnt" id="cnt-transition">15</span></button>
@@ -355,11 +355,9 @@ function renderSubFilters() {
     const chips = [
       `<button class="chip ${state.series === 'ALL' ? 'on' : ''}" data-series="ALL">全部系列 (${DATA.styles.length})</button>`,
       ...DATA.series.map(s => `<button class="chip ${state.series === s.id ? 'on' : ''}" data-series="${s.id}">${esc(s.name)} (${s.count})</button>`),
-      `<button class="chip ${state.onlyImg ? 'on' : ''}" data-img="toggle">🖼 仅看有静帧 (196)</button>`
     ];
     elSub.innerHTML = chips.join('');
     elSub.querySelectorAll('[data-series]').forEach(b => b.onclick = () => { state.series = b.dataset.series; render(); });
-    elSub.querySelector('[data-img]').onclick = () => { state.onlyImg = !state.onlyImg; render(); };
   } else if (state.tab === 'mid') {
     const midCats = ['camera', 'ui-entrance', 'interaction', 'data', 'typography', 'effects', 'rhythm'];
     const chips = [

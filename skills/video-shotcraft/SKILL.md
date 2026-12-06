@@ -1,6 +1,6 @@
 ---
 name: video-shotcraft
-description: Create cinematic product & creative videos with Remotion by combining 341 visual style prompts (196 stills from code-animation-prompts) and 124 Remotion shot-card recipes (video-shotcraft), with an offline visual Director Picker (director-picker.html), mandatory interactive Director Shot Selector (Style / Opening / Mid-Camera / Transitions / Outro), beat sync and Freesound SFX. 融合 341 种可视化画风提示词（196 张静帧）与 124 张 Remotion 镜头配方卡，支持离线可视化挑选器与开工前强制选镜（画风/开场/运镜/转场/收尾）；用户要做 Remotion 视频、选画风与镜头、制作单镜头或配音效时使用。
+description: Create cinematic product & creative videos with Remotion by combining 201 visual style prompts (100% with reference stills) and 124 Remotion shot-card recipes (video-shotcraft), with a visual Director Picker (director-picker.html), mandatory interactive Director Shot Selector (Style / Opening / Mid-Camera / Transitions / Outro), beat sync and Freesound SFX. 融合 201 种全实景可视化画风提示词（100% 附静帧）与 124 张 Remotion 镜头配方卡，支持可视化挑选器与开工前强制选镜（画风/开场/运镜/转场/收尾）；用户要做 Remotion 视频、选画风与镜头、制作单镜头或配音效时使用。
 ---
 
 <!--
@@ -10,7 +10,7 @@ description: Create cinematic product & creative videos with Remotion by combini
   and mandatory Style × Shot interactive selection workflow (references/shot-selector.md).
 -->
 
-# video-shotcraft：341 画风 × 124 镜头卡电影感代码视频工作流
+# video-shotcraft：201 实景画风 × 124 镜头卡电影感代码视频工作流
 
 一个自包含的制作能力库：124 张镜头配方卡（附 demo 实现源码与动态样片
 画廊）、一支已验收的完整宣传片模板、可复用组件、Freesound 音效选材工具与 BGM 备选、六阶段工作流。
@@ -28,11 +28,11 @@ description: Create cinematic product & creative videos with Remotion by combini
 
 **新制作完整宣传片**时，先按以下规则确认镜头配方与创作模式：
 
-### 默认规则：先走「导演前置选镜模式（341 画风 × 124 镜头卡 · 零随机）」
+### 默认规则：先走「导演前置选镜模式（201 实景画风 × 124 镜头卡 · 零随机）」
 
 除非用户已经贴出了离线挑选器 `director-picker.html` 导出的锁定配方、在首句已写明完整画风与四段镜头卡，或明确声明“直接用 Ink Press 模板 / 你全权随机决定”，否则**制作任何新短片前都必须先读 `references/shot-selector.md`**，调用交互多选题工具（如 `ask_question`）一次性让用户选定：
 
-1. **视觉画风与皮肤（Style）**（产品原生品牌色板，或 341 种画风库编号如 `B3` / `Z1` / `Z5` / `R1` / `H1` / `M6`）
+1. **视觉画风与皮肤（Style）**（产品原生品牌色板，或 201 种全实景画风库编号如 `B3` / `C1` / `Z5` / `R1` / `H1` / `X14` / `X17` / `X31` / `K1`）
 2. **开场镜头（Opening）**（单选）
 3. **中段运镜与核心展示（Mid-Section & Camera）**（多选 2–4 个）
 4. **转场方式（Transitions）**（单选锁定全片转场语法）

@@ -1,8 +1,8 @@
 {
   "name": "video-shotcraft",
-  "displayName": "VibeCoding Animation (341 Styles × 124 Shots)",
-  "description": "Open-source Remotion video studio combining 341 visual style prompts (196 reference stills), 124 Remotion shot-card recipes, an offline visual Director Picker (director-picker.html), mandatory interactive shot selection, Freesound CC0 SFX sourcing, and a multi-track motion workbench.",
-  "version": "1.2.0",
+  "displayName": "VibeCoding Animation (201 Styles × 124 Shots)",
+  "description": "Open-source Remotion video studio combining 201 visual style prompts (100% with verified reference stills), 124 Remotion shot-card recipes, an offline/online visual Director Picker (director-picker.html), mandatory interactive shot selection, Freesound CC0 SFX sourcing, and a multi-track motion workbench.",
+  "version": "1.3.0",
   "author": {
     "name": "dengouxiong-source (based on Vincent Wei & XiaoyeCodes)",
     "url": "https://github.com/dengouxiong-source/vibecoding-animation"

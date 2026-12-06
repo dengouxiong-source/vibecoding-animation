@@ -4,7 +4,7 @@
 
 **像导演一样用代码做动画——告别 AI 黑盒随机出片。**
 
-内置 **341 种可视化画风（196 张参考静帧）** 与 **124 张调校好的 Remotion 镜头配方卡（150 个镜头）**，支持在浏览器中可视化勾选画风、开场、中段运镜、转场与收尾，一键生成锁定配方交给 AI，稳定交付 1080P 成片、多轨动效工作台与 Freesound CC0 音效。
+内置 **201 种全实景可视化画风（100% 附参考静帧，零空图占位）** 与 **124 张调校好的 Remotion 镜头配方卡（150 个镜头）**，支持在浏览器中可视化勾选画风、开场、中段运镜、转场与收尾，一键生成锁定配方交给 AI，稳定交付 1080P 成片、多轨动效工作台与 Freesound CC0 音效。
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### 1. 离线可视化导演选镜台（`director-picker.html`）
 仓库下载后，直接双击打开根目录的 **`director-picker.html`**（纯离线 HTML，无需启动服务器）：
-- **🎨 视觉画风库（341 种 · 196 张静帧）**：按 10 大系列筛选、关键词搜索、点击看大图，选定主画风与可选 M 系列叙事结构；
+- **🎨 视觉画风库（201 种 · 100% 附实景参考静帧）**：按 9 大系列筛选、关键词搜索、点击看大图，选定主画风；
 - **🎬 开场（11 张）/ 🎥 中段运镜与展示（92 张）/ ⚡ 转场（15 张）/ 🏁 收尾（6 张）**：按导演四大环节直接勾选锁定，并可一键跳转到在线样片画廊预览动效；
 - **📋 一键导出导演指令**：填写主题、时长（15/20/30/45 秒）与画幅（16:9 / 9:16 / 1:1），一键复制结构化指令粘贴给 AI，严格按所选配方出片。
 
@@ -20,7 +20,7 @@
 即使没有提前打开网页挑选器，只要在对话中调用本插件制作新视频，Agent 也会默认先通过交互多选题让你亲手选定**画风 + 开场 + 中段运镜 + 转场 + 收尾**，写入 `DESIGN_SPEC.md` 锁定后再写代码。交付后支持“只替换开场或转场”，其他镜头不动。
 
 ### 3. 双库统一按需检索脚本（`catalog_cli.py`）
-零第三方依赖（Python 3.9+ 标准库），一条命令同时检索全部 465 条画风与镜头卡，避免撑爆上下文：
+零第三方依赖（Python 3.9+ 标准库），一条命令同时检索全部 325 条画风与镜头卡，避免撑爆上下文：
 ```bash
 # 搜索画风或镜头卡
 python skills/video-shotcraft/scripts/catalog_cli.py search 水墨
@@ -71,7 +71,7 @@ vibecoding-animation/
     ├── SKILL.md                           # 技能总入口（默认导演选镜模式）
     ├── director-picker.html               # 技能内嵌版离线挑选器
     ├── scripts/
-    │   └── catalog_cli.py                 # 341 画风 + 124 镜头卡统一检索 CLI
+    │   └── catalog_cli.py                 # 201 实景画风 + 124 镜头卡统一检索 CLI
     ├── references/
     │   ├── shot-selector.md               # 导演前置选镜与画风×运镜融合规范
     │   └── shots/                         # 124 张 Remotion 镜头配方卡（10 类）
@@ -80,7 +80,7 @@ vibecoding-animation/
     └── assets/
         ├── lib/                           # 可复用 Remotion 组件
         ├── scripts/sfx-source.py          # Freesound CC0 音效按需检索下载工具
-        └── style-library/                 # 全量 341 种画风提示词 + 196 张静帧 + 原许可
+        └── style-library/                 # 精选 201 种全实景画风提示词 + 201 张静帧 + 原许可
             ├── CODE-ANIMATION-PROMPTS-LICENSE.md
             ├── attribution.md
             ├── style-catalog.json
@@ -93,4 +93,4 @@ vibecoding-animation/
 
 本项目坚持**完全免费开源共享**，清晰保留全部上游署名与原始许可（详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）：
 - **`video-shotcraft` 镜头库、工作台与本仓库新增工具**：遵循 **Apache-2.0 协议**（Copyright 2026 Wei Yihao）。原仓库的个人二维码、赞助商图片与非 Apache-2.0 音频已清理。
-- **`assets/style-library/`（341 种风格提示词与 196 张静帧）**：来自 [XiaoyeCodes/code-animation-prompts](https://github.com/XiaoyeCodes/code-animation-prompts)（原整理者：B站 **俯仰观照**；封装维护：**XiaoyeCodes**；社区静帧：**Strange Leo**；第三方 MIT 库：**LemoLab**、**Vincentwei1021**、**Bae-ChangHyun**）。保留原始 `CODE-ANIMATION-PROMPTS-LICENSE.md` 与 `第三方许可/`，**免费使用、免费分享，禁止包装成付费课程或付费 Skill 出售**。
+- **`assets/style-library/`（201 种实景风格提示词与参考静帧）**：源自 [XiaoyeCodes/code-animation-prompts](https://github.com/XiaoyeCodes/code-animation-prompts)（原整理者：B站 **俯仰观照**；封装维护：**XiaoyeCodes**；社区静帧：**Strange Leo**；第三方 MIT 库：**LemoLab**、**Bae-ChangHyun**），已精简清理全部无图纯文字条目及多余卡通风（卡通保留 `K1 扁平矢量`），并为 7 个精确规格 `X` 界面风代码补绘了参考静帧。保留原始 `CODE-ANIMATION-PROMPTS-LICENSE.md` 与 `第三方许可/`，**免费使用、免费分享，禁止包装成付费课程或付费 Skill 出售**。
