@@ -571,5 +571,6 @@ def write_picker(out_path: Path, img_prefix: str):
 
 
 if __name__ == "__main__":
+    write_picker(REPO_ROOT / "index.html", "skills/video-shotcraft/assets/style-library/library")
     write_picker(REPO_ROOT / "director-picker.html", "skills/video-shotcraft/assets/style-library/library")
     write_picker(SKILL_ROOT / "director-picker.html", "assets/style-library/library")

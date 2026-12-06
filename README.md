@@ -1,5 +1,7 @@
 # VibeCoding Animation（341 画风 × 124 镜头卡 · 全开源可视化动画工作流）
 
+> 🌐 **在线导演选镜台（免下载直接看图选画风与镜头）**：https://dengouxiong-source.github.io/vibecoding-animation/
+
 一个**完全免费开源**的 Remotion 代码视频创作插件 / Agent Skill，深度融合了两大开源生态：
 
 1. **[video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)**（Apache-2.0）：提供 **124 张调校好的 Remotion 镜头配方卡（150 个镜头）**、物理缓动/运镜源码、Freesound CC0 音效选材与对齐、动效工作台及独立终检流水线；
