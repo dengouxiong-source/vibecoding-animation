@@ -1,11 +1,11 @@
-"""Build unified offline visual Director Picker (director-picker.html) combining:
-- 341 Visual Styles + 196 reference stills (from code-animation-prompts)
-- 124 Remotion Shot Recipe Cards / 150 shots (from video-shotcraft)
+"""Build unified visual Director Picker (index.html & director-picker.html) combining:
+- 201 Visual Styles (100% with verified reference stills)
+- 124 Remotion Shot Recipe Cards / 150 variants (100% with live MP4 video previews)
 
 Outputs:
-1. <repo>/director-picker.html
-2. <repo>/skills/video-shotcraft/director-picker.html
-Both work 100% offline via file:// in Chrome/Edge with zero backend required.
+1. <repo>/index.html
+2. <repo>/director-picker.html
+3. <repo>/skills/video-shotcraft/director-picker.html
 """
 import json
 from pathlib import Path
@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = REPO_ROOT / "skills" / "video-shotcraft"
 STYLE_CATALOG = SKILL_ROOT / "assets" / "style-library" / "style-catalog.json"
 SHOT_CATALOG = SKILL_ROOT / "gallery" / "api" / "library.json"
+UPSTREAM_MEDIA_BASE = "https://vincentwei1021.github.io/video-shotcraft/"
 
 SERIES_NAMES = {
     "AG": "A–G 代码样片",
@@ -53,8 +54,21 @@ def build_payload(img_prefix: str):
     for c in vsc["cards"]:
         cat = c.get("category", "other")
         cat_zh = cat_map.get(cat, {}).get("zh", cat)
-        style_keys = [s.get("key", "") for s in c.get("styles", []) if s.get("key")]
-        # Group into 4 Director roles: opening / mid / transition / outro
+        variants = []
+        for s in c.get("styles", []):
+            key = s.get("key", "")
+            raw_url = (s.get("media") or {}).get("url", "")
+            video_url = ""
+            if raw_url:
+                clean = raw_url.lstrip("./")
+                video_url = f"{UPSTREAM_MEDIA_BASE}{clean}"
+            if key:
+                variants.append({
+                    "key": key,
+                    "label": s.get("label", key),
+                    "desc": s.get("description", ""),
+                    "video": video_url,
+                })
         if cat == "opening":
             role = "opening"
         elif cat == "transition":
@@ -72,7 +86,7 @@ def build_payload(img_prefix: str):
             "use": c.get("use", ""),
             "duration": c.get("duration", ""),
             "energy": c.get("energy", ""),
-            "variants": style_keys,
+            "variants": variants,
         })
 
     return {
@@ -88,7 +102,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeCoding Animation · 201 实景画风 × 124 镜头卡选镜台</title>
+<title>VibeCoding Animation · 201 实景画风 × 124 动态镜头选镜台</title>
 <style>
 :root {
   --bg: #0c0f17; --panel: #141926; --panel2: #1b2234; --ink: #eef2ff; --muted: #93a0bd;
@@ -151,53 +165,52 @@ input[type="search"] { width: min(320px, 100%); }
 .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
 .btn:hover { filter: brightness(1.08); }
 .grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 14px; padding: 18px 0 32px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 15px; padding: 18px 0 32px;
 }
 .card {
   background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
   overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s;
 }
-.card:hover { border-color: rgba(91,140,255,0.55); transform: translateY(-1px); }
+.card:hover { border-color: rgba(91,140,255,0.58); transform: translateY(-1px); }
 .card.picked { border-color: var(--ok); box-shadow: 0 0 0 2px rgba(52,211,153,0.22); }
 .thumb {
   position: relative; aspect-ratio: 16 / 9; background: #070910; overflow: hidden;
   display: grid; place-items: center;
 }
-.thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
-.thumb .ph {
-  padding: 16px; text-align: center; width: 100%; height: 100%; display: flex;
-  flex-direction: column; justify-content: center; align-items: center;
-  background: radial-gradient(circle at 30% 20%, rgba(91,140,255,0.16), transparent 65%), var(--panel2);
+.thumb img, .thumb video {
+  width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in;
 }
-.ph-id { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent); }
-.ph-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.play-hint {
+  position: absolute; right: 9px; bottom: 9px; padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; background: rgba(10,14,24,0.78); color: #eef2ff;
+  backdrop-filter: blur(8px); pointer-events: none; transition: opacity .18s;
+}
+.thumb.playing .play-hint { opacity: 0; }
 .pick-pill {
-  position: absolute; top: 9px; left: 9px; border: none; border-radius: 999px;
+  position: absolute; top: 9px; left: 9px; z-index: 2; border: none; border-radius: 999px;
   padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-  background: rgba(10,14,24,0.78); color: #fff; backdrop-filter: blur(8px);
+  background: rgba(10,14,24,0.8); color: #fff; backdrop-filter: blur(8px);
 }
 .card.picked .pick-pill { background: var(--ok); color: #052216; }
 .id-pill {
-  position: absolute; top: 9px; right: 9px; padding: 3px 8px; border-radius: 999px;
+  position: absolute; top: 9px; right: 9px; z-index: 2; padding: 3px 8px; border-radius: 999px;
   font-size: 11px; font-family: ui-monospace, Consolas, monospace;
-  background: rgba(10,14,24,0.75); color: #dce7ff;
+  background: rgba(10,14,24,0.78); color: #dce7ff; backdrop-filter: blur(8px);
 }
 .card-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
 .card-title { font-size: 15.5px; font-weight: 700; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .card-title code { font-size: 12px; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
 .card-desc { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; align-items: center; }
 .tag { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; font-size: 11.5px; }
-.shot-card-head {
-  padding: 13px 15px 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  border-bottom: 1px solid var(--line); background: rgba(91,140,255,0.04);
+.vbar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.vbtn {
+  border: 1px solid var(--line); background: var(--panel2); color: var(--muted);
+  border-radius: 999px; padding: 2px 9px; font-size: 11.5px; cursor: pointer;
+  font-family: ui-monospace, Consolas, monospace;
 }
-.shot-card-head .pick-inline {
-  border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
-  border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-}
-.card.picked .shot-card-head .pick-inline { background: var(--ok); color: #052216; border-color: var(--ok); }
+.vbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 .dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   background: rgba(14,18,30,0.94); backdrop-filter: blur(14px);
@@ -229,11 +242,12 @@ input[type="search"] { width: min(320px, 100%); }
   font: 13px/1.55 ui-monospace, Consolas, monospace;
 }
 .lightbox {
-  position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.9);
+  position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.92);
   display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 10px; }
+.lightbox img, .lightbox video { max-width: 90vw; max-height: 76vh; border-radius: 10px; background: #000; }
+.lb-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 48px 0; color: var(--muted); }
 </style>
 </head>
@@ -242,11 +256,11 @@ input[type="search"] { width: min(320px, 100%); }
   <div class="wrap">
     <div class="head-row">
       <div>
-        <h1>🎬 VibeCoding Animation <span class="badge">201 实景画风 × 124 镜头卡</span></h1>
-        <p class="sub">全开源可视化导演选镜台：201 种 100% 带实景参考图的画风 × 124 张 Remotion 镜头配方卡。勾选后一键复制指令给 AI，零随机出片。</p>
+        <h1>🎬 VibeCoding Animation <span class="badge">201 实景画风 × 124 动态镜头卡</span></h1>
+        <p class="sub">全开源可视化导演选镜台：201 种 100% 实景静帧画风 × 124 张 Remotion 镜头配方卡（150 条内置动态视频预览，悬停播放、点击全屏）。勾选后一键复制指令给 AI，零随机出片。</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <a class="btn" href="https://vincentwei1021.github.io/video-shotcraft/" target="_blank">▶ 在线看 150 条动态样片</a>
+        <a class="btn" href="https://github.com/dengouxiong-source/vibecoding-animation" target="_blank">⭐ GitHub 仓库</a>
         <button class="btn" id="themeBtn">🌗 亮/暗切换</button>
       </div>
     </div>
@@ -311,9 +325,13 @@ input[type="search"] { width: min(320px, 100%); }
 </div>
 
 <div class="lightbox" id="lightbox">
-  <img id="lbImg" src="" alt="">
-  <div id="lbCap" style="color:#eef2ff;font-size:14px"></div>
-  <button class="btn" id="lbClose">关闭大图</button>
+  <img id="lbImg" src="" alt="" style="display:none">
+  <video id="lbVid" controls autoplay loop playsinline style="display:none"></video>
+  <div id="lbCap" style="color:#eef2ff;font-size:14px;max-width:860px;text-align:center"></div>
+  <div class="lb-actions">
+    <button class="btn primary" id="lbPickBtn" style="display:none">+ 选用此镜头</button>
+    <button class="btn" id="lbClose">关闭预览</button>
+  </div>
 </div>
 
 <script id="CATALOG_DATA" type="application/json">__PAYLOAD_JSON__</script>
@@ -323,18 +341,19 @@ const state = {
   tab: 'style',
   q: '',
   series: 'ALL',
-  onlyImg: false,
   midCat: 'ALL',
+  activeVariant: {}, // shot.id -> variant index
   picked: {
-    style: null,       // single visual style ID
-    narrative: null,   // optional M-series narrative ID
-    opening: null,     // single shot ID
-    mid: [],           // multi shot IDs
-    transition: null,  // single shot ID
-    outro: null,       // single shot ID
+    style: null,
+    narrative: null,
+    opening: null,
+    mid: [],
+    transition: null,
+    outro: null,
   },
 };
 
+let videoObserver = null;
 const elGrid = document.getElementById('grid');
 const elSub = document.getElementById('subFilters');
 const elSlots = document.getElementById('slots');
@@ -348,6 +367,16 @@ document.getElementById('cnt-outro').textContent = DATA.shots.filter(s => s.role
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function getActiveVariant(shot) {
+  const idx = state.activeVariant[shot.id] || 0;
+  return (shot.variants && shot.variants[idx]) || { key: shot.id, label: shot.id, video: '' };
+}
+
+function shotSpecLabel(shot) {
+  const v = getActiveVariant(shot);
+  return v.key && v.key !== shot.id ? `${shot.id} · ${v.key}` : shot.id;
 }
 
 function renderSubFilters() {
@@ -371,7 +400,7 @@ function renderSubFilters() {
     elSub.innerHTML = chips.join('');
     elSub.querySelectorAll('[data-mcat]').forEach(b => b.onclick = () => { state.midCat = b.dataset.mcat; render(); });
   } else {
-    elSub.innerHTML = '<span style="color:var(--muted);font-size:12.5px">点击卡片上的「选用」即可锁定到下方导演配方栏</span>';
+    elSub.innerHTML = '<span style="color:var(--muted);font-size:12.5px">💡 鼠标悬停卡片即可自动播放动态样片 · 点击视频全屏查看 · 点击左上角「选用」锁定</span>';
   }
 }
 
@@ -384,16 +413,89 @@ function toggleStyle(item) {
   render();
 }
 
-function toggleShot(item) {
-  const role = item.role;
+function toggleShot(shot) {
+  const role = shot.role;
+  const spec = { id: shot.id, label: shotSpecLabel(shot) };
   if (role === 'mid') {
-    const idx = state.picked.mid.findIndex(x => x.id === item.id);
+    const idx = state.picked.mid.findIndex(x => x.id === shot.id);
     if (idx >= 0) state.picked.mid.splice(idx, 1);
-    else state.picked.mid.push(item);
+    else state.picked.mid.push(spec);
   } else {
-    state.picked[role] = (state.picked[role] && state.picked[role].id === item.id) ? null : item;
+    state.picked[role] = (state.picked[role] && state.picked[role].id === shot.id) ? null : spec;
   }
   render();
+}
+
+function openImgLightbox(src, cap) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lbImg');
+  const vid = document.getElementById('lbVid');
+  const pickBtn = document.getElementById('lbPickBtn');
+  vid.pause(); vid.removeAttribute('src'); vid.style.display = 'none';
+  pickBtn.style.display = 'none';
+  img.src = src; img.style.display = 'block';
+  document.getElementById('lbCap').textContent = cap;
+  lb.classList.add('open');
+}
+
+function openVideoLightbox(shot) {
+  const v = getActiveVariant(shot);
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lbImg');
+  const vid = document.getElementById('lbVid');
+  const pickBtn = document.getElementById('lbPickBtn');
+  img.style.display = 'none';
+  vid.src = v.video;
+  vid.style.display = 'block';
+  vid.currentTime = 0;
+  vid.play().catch(() => {});
+  document.getElementById('lbCap').textContent = `${shotSpecLabel(shot)} — ${v.desc || shot.summary}`;
+  const isPicked = shot.role === 'mid'
+    ? state.picked.mid.some(x => x.id === shot.id)
+    : (state.picked[shot.role] && state.picked[shot.role].id === shot.id);
+  pickBtn.style.display = 'inline-block';
+  pickBtn.textContent = isPicked ? '✓ 已锁定（点击取消）' : '+ 锁定此镜头';
+  pickBtn.onclick = () => {
+    toggleShot(shot);
+    const nowPicked = shot.role === 'mid'
+      ? state.picked.mid.some(x => x.id === shot.id)
+      : (state.picked[shot.role] && state.picked[shot.role].id === shot.id);
+    pickBtn.textContent = nowPicked ? '✓ 已锁定（点击取消）' : '+ 锁定此镜头';
+  };
+  lb.classList.add('open');
+}
+
+function closeLightbox() {
+  const lb = document.getElementById('lightbox');
+  const vid = document.getElementById('lbVid');
+  vid.pause();
+  vid.removeAttribute('src');
+  vid.load();
+  lb.classList.remove('open');
+}
+
+function bindLazyVideos() {
+  if (videoObserver) videoObserver.disconnect();
+  const vids = elGrid.querySelectorAll('video[data-src]');
+  const hydrate = (v) => {
+    if (!v.dataset.loaded && v.dataset.src) {
+      v.dataset.loaded = '1';
+      v.src = v.dataset.src;
+    }
+  };
+  if ('IntersectionObserver' in window) {
+    videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          hydrate(en.target);
+          videoObserver.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '220px' });
+    vids.forEach(v => videoObserver.observe(v));
+  } else {
+    vids.forEach(hydrate);
+  }
 }
 
 function renderGrid() {
@@ -401,7 +503,6 @@ function renderGrid() {
   if (state.tab === 'style') {
     let rows = DATA.styles;
     if (state.series !== 'ALL') rows = rows.filter(r => r.series === state.series);
-    if (state.onlyImg) rows = rows.filter(r => r.img);
     if (terms.length) {
       rows = rows.filter(r => {
         const hay = `${r.id} ${r.name} ${r.seriesName} ${r.category} ${r.desc} ${r.fit} ${(r.tags||[]).join(' ')}`.toLowerCase();
@@ -412,18 +513,15 @@ function renderGrid() {
     elGrid.innerHTML = rows.map(r => {
       const isPicked = (state.picked.style && state.picked.style.id === r.id) || (state.picked.narrative && state.picked.narrative.id === r.id);
       const pillLabel = r.series === 'M' ? (isPicked ? '✓ 已选叙事' : '+ 设为叙事骨架') : (isPicked ? '✓ 已选画风' : '+ 设为主画风');
-      return `<article class="card ${isPicked ? 'picked' : ''}" data-sid="${esc(r.id)}">
+      return `<article class="card ${isPicked ? 'picked' : ''}">
         <div class="thumb">
-          ${r.img
-            ? `<img loading="lazy" src="${esc(r.img)}" alt="${esc(r.name)}" data-zoom="${esc(r.img)}" data-cap="${esc(r.id + ' ' + r.name + ' — ' + r.desc)}">`
-            : `<div class="ph"><div class="ph-id">${esc(r.id)}</div><div class="ph-sub">${esc(r.seriesName)} · 文字提示词参考</div></div>`
-          }
+          <img loading="lazy" src="${esc(r.img)}" alt="${esc(r.name)}" data-zoom="${esc(r.img)}" data-cap="${esc(r.id + ' ' + r.name + ' — ' + r.desc)}">
           <button class="pick-pill" data-pick-style="${esc(r.id)}">${pillLabel}</button>
           <span class="id-pill">${esc(r.id)} · ${esc(r.series)}</span>
         </div>
         <div class="card-body">
           <div class="card-title"><span>${esc(r.name)}</span><code>${esc(r.category)}</code></div>
-          <p class="card-desc">${esc(r.desc || '查看提示词文件了解详细视觉做法与构图规范。')}</p>
+          <p class="card-desc">${esc(r.desc || '点击查看大图，查看完整视觉提示词。')}</p>
           <div class="card-meta">
             ${r.fit ? `<span class="tag">适用：${esc(r.fit)}</span>` : ''}
             ${(r.tags || []).slice(0, 3).map(t => `<span class="tag">#${esc(t)}</span>`).join('')}
@@ -432,21 +530,18 @@ function renderGrid() {
       </article>`;
     }).join('');
     elGrid.querySelectorAll('[data-pick-style]').forEach(btn => {
-      btn.onclick = () => toggleStyle(DATA.styles.find(x => x.id === btn.dataset.pickStyle));
+      btn.onclick = (e) => { e.stopPropagation(); toggleStyle(DATA.styles.find(x => x.id === btn.dataset.pickStyle)); };
     });
     elGrid.querySelectorAll('[data-zoom]').forEach(img => {
-      img.onclick = () => {
-        document.getElementById('lbImg').src = img.dataset.zoom;
-        document.getElementById('lbCap').textContent = img.dataset.cap;
-        document.getElementById('lightbox').classList.add('open');
-      };
+      img.onclick = () => openImgLightbox(img.dataset.zoom, img.dataset.cap);
     });
   } else {
     let rows = DATA.shots.filter(s => s.role === state.tab);
     if (state.tab === 'mid' && state.midCat !== 'ALL') rows = rows.filter(s => s.category === state.midCat);
     if (terms.length) {
       rows = rows.filter(s => {
-        const hay = `${s.id} ${s.catZh} ${s.category} ${s.summary} ${s.use} ${(s.variants||[]).join(' ')}`.toLowerCase();
+        const vkeys = (s.variants || []).map(v => v.key).join(' ');
+        const hay = `${s.id} ${s.catZh} ${s.category} ${s.summary} ${s.use} ${vkeys}`.toLowerCase();
         return terms.every(t => hay.includes(t));
       });
     }
@@ -455,28 +550,64 @@ function renderGrid() {
       const isPicked = s.role === 'mid'
         ? state.picked.mid.some(x => x.id === s.id)
         : (state.picked[s.role] && state.picked[s.role].id === s.id);
-      return `<article class="card ${isPicked ? 'picked' : ''}">
-        <div class="shot-card-head">
-          <div>
-            <code style="font-size:13.5px;font-weight:700;color:var(--accent)">${esc(s.id)}</code>
-            <span class="tag" style="margin-left:6px">${esc(s.catZh)}</span>
-          </div>
-          <button class="pick-inline" data-pick-shot="${esc(s.id)}">${isPicked ? '✓ 已锁定' : '+ 选用'}</button>
+      const vIdx = state.activeVariant[s.id] || 0;
+      const v = getActiveVariant(s);
+      const previewUrl = v.video ? `${v.video}#t=1.2` : '';
+      return `<article class="card ${isPicked ? 'picked' : ''}" data-shot-card="${esc(s.id)}">
+        <div class="thumb" data-open-vid="${esc(s.id)}">
+          ${previewUrl ? `<video muted loop playsinline preload="metadata" data-src="${esc(previewUrl)}"></video>` : ''}
+          <button class="pick-pill" data-pick-shot="${esc(s.id)}">${isPicked ? '✓ 已锁定' : '+ 选用'}</button>
+          <span class="id-pill">${esc(s.catZh)}</span>
+          <span class="play-hint">▶ 悬停播放 · 点击放大</span>
         </div>
         <div class="card-body">
-          <p class="card-desc" style="-webkit-line-clamp:4;color:var(--ink)">${esc(s.summary)}</p>
+          <div class="card-title"><code style="font-size:14px">${esc(s.id)}</code>${s.duration ? `<span class="tag">⏱ ${esc(s.duration.split('（')[0])}</span>` : ''}</div>
+          ${s.variants.length > 1 ? `<div class="vbar">${s.variants.map((vv, idx) => `<button class="vbtn ${idx === vIdx ? 'on' : ''}" data-var-shot="${esc(s.id)}" data-var-idx="${idx}">${esc(vv.key)}</button>`).join('')}</div>` : ''}
+          <p class="card-desc" style="color:var(--ink)">${esc(v.desc || s.summary)}</p>
           ${s.use ? `<p class="card-desc" style="-webkit-line-clamp:2">适用：${esc(s.use)}</p>` : ''}
-          <div class="card-meta">
-            ${s.duration ? `<span class="tag">⏱ ${esc(s.duration.split('（')[0])}</span>` : ''}
-            ${s.variants.length > 1 ? `<span class="tag">变体：${esc(s.variants.join(' / '))}</span>` : ''}
-            <a class="tag" href="https://vincentwei1021.github.io/video-shotcraft/#${encodeURIComponent(s.id)}" target="_blank">▶ 样片</a>
-          </div>
         </div>
       </article>`;
     }).join('');
+
     elGrid.querySelectorAll('[data-pick-shot]').forEach(btn => {
-      btn.onclick = () => toggleShot(DATA.shots.find(x => x.id === btn.dataset.pickShot));
+      btn.onclick = (e) => { e.stopPropagation(); toggleShot(DATA.shots.find(x => x.id === btn.dataset.pickShot)); };
     });
+    elGrid.querySelectorAll('[data-open-vid]').forEach(box => {
+      const shot = DATA.shots.find(x => x.id === box.dataset.openVid);
+      const vid = box.querySelector('video');
+      box.onclick = () => openVideoLightbox(shot);
+      if (vid) {
+        box.onmouseenter = () => {
+          if (!vid.dataset.loaded && vid.dataset.src) { vid.dataset.loaded = '1'; vid.src = vid.dataset.src; }
+          box.classList.add('playing');
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+        };
+        box.onmouseleave = () => {
+          box.classList.remove('playing');
+          vid.pause();
+        };
+      }
+    });
+    elGrid.querySelectorAll('[data-var-shot]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const sid = btn.dataset.varShot;
+        state.activeVariant[sid] = Number(btn.dataset.varIdx);
+        // If already picked, keep picked label in sync with newly selected variant
+        const shot = DATA.shots.find(x => x.id === sid);
+        if (shot) {
+          if (shot.role === 'mid') {
+            const hit = state.picked.mid.find(x => x.id === sid);
+            if (hit) hit.label = shotSpecLabel(shot);
+          } else if (state.picked[shot.role] && state.picked[shot.role].id === sid) {
+            state.picked[shot.role].label = shotSpecLabel(shot);
+          }
+        }
+        render();
+      };
+    });
+    bindLazyVideos();
   }
 }
 
@@ -484,11 +615,10 @@ function renderDock() {
   const p = state.picked;
   const items = [
     { k: '画风', v: p.style ? `${p.style.id} ${p.style.name}` : '未选（可选）', on: !!p.style },
-    { k: '叙事', v: p.narrative ? `${p.narrative.id} ${p.narrative.name}` : '默认弧线', on: !!p.narrative },
-    { k: '开场', v: p.opening ? p.opening.id : '未选', on: !!p.opening },
-    { k: '中段', v: p.mid.length ? p.mid.map(x => x.id).join(' + ') : '未选', on: p.mid.length > 0 },
-    { k: '转场', v: p.transition ? p.transition.id : '未选', on: !!p.transition },
-    { k: '收尾', v: p.outro ? p.outro.id : '未选', on: !!p.outro },
+    { k: '开场', v: p.opening ? p.opening.label : '未选', on: !!p.opening },
+    { k: '中段', v: p.mid.length ? p.mid.map(x => x.label).join(' + ') : '未选', on: p.mid.length > 0 },
+    { k: '转场', v: p.transition ? p.transition.label : '未选', on: !!p.transition },
+    { k: '收尾', v: p.outro ? p.outro.label : '未选', on: !!p.outro },
   ];
   elSlots.innerHTML = items.map(it => `<div class="slot ${it.on ? 'filled' : ''}" title="${esc(it.v)}"><b>${it.k}:</b>${esc(it.v)}</div>`).join('');
 }
@@ -505,10 +635,10 @@ function buildPrompt() {
     `- **规格**：${dur}，${ratio}，30fps，带 Freesound CC0 音效与 BGM（同时交付无 BGM 版）`,
     `- **主视觉画风（Style）**：${p.style ? `${p.style.id} ${p.style.name}（series: ${p.style.series}）` : '由产品自身品牌色板派生'}`,
     ...(p.narrative ? [`- **整片叙事模板**：${p.narrative.id} ${p.narrative.name}`] : []),
-    `- **1. 开场镜头（Opening）**：${p.opening ? p.opening.id : '请结合画风向我推荐 3 个候选项后再开工'}`,
-    `- **2. 中段运镜与核心展示（Mid-Section）**：${p.mid.length ? p.mid.map(x => x.id).join(' → ') : '请结合主题向我推荐后再开工'}`,
-    `- **3. 镜头间转场（Transitions）**：${p.transition ? p.transition.id : 'shot-transitions · flash-cut'}`,
-    `- **4. 收尾镜头（Outro）**：${p.outro ? p.outro.id : 'outro-group-photo-launch'}`,
+    `- **1. 开场镜头（Opening）**：${p.opening ? p.opening.label : '请结合画风向我推荐 3 个候选项后再开工'}`,
+    `- **2. 中段运镜与核心展示（Mid-Section）**：${p.mid.length ? p.mid.map(x => x.label).join(' → ') : '请结合主题向我推荐后再开工'}`,
+    `- **3. 镜头间转场（Transitions）**：${p.transition ? p.transition.label : 'shot-transitions · flash-cut'}`,
+    `- **4. 收尾镜头（Outro）**：${p.outro ? p.outro.label : 'outro-group-photo-launch'}`,
     ``,
     `请先用 scripts/catalog_cli.py show 完整读取上述每个画风提示词与镜头配方卡及其 demos/ 参考源码，写入 DESIGN_SPEC.md 锁定，再实现 Remotion 工程、渲染 MP4 并完成独立终检。`,
   ];
@@ -545,8 +675,8 @@ document.getElementById('copyBtn').onclick = async () => {
   document.getElementById('copyBtn').textContent = '✓ 已复制！直接粘贴给 AI';
   setTimeout(() => document.getElementById('copyBtn').textContent = '一键复制到剪贴板', 1800);
 };
-document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('open');
-document.getElementById('lightbox').onclick = (e) => { if (e.target.id === 'lightbox') e.target.classList.remove('open'); };
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lightbox').onclick = (e) => { if (e.target.id === 'lightbox') closeLightbox(); };
 document.getElementById('themeBtn').onclick = () => {
   const cur = document.documentElement.getAttribute('data-theme');
   document.documentElement.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
@@ -561,11 +691,11 @@ render();
 
 def write_picker(out_path: Path, img_prefix: str):
     payload = build_payload(img_prefix)
-    # Safely escape </script> if any prompt description contains it
     raw_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     html = HTML_TEMPLATE.replace("__PAYLOAD_JSON__", raw_json)
     out_path.write_text(html, encoding="utf-8")
-    print(f"Wrote {out_path} ({len(html):,} bytes, styles={len(payload['styles'])}, shots={len(payload['shots'])})")
+    total_vids = sum(len(s["variants"]) for s in payload["shots"])
+    print(f"Wrote {out_path} ({len(html):,} bytes, styles={len(payload['styles'])}, shots={len(payload['shots'])}, videos={total_vids})")
 
 
 if __name__ == "__main__":
