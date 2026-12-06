@@ -1,4 +1,4 @@
-# Video Shotcraft Studio（341 画风 × 124 镜头卡 · 全开源导演选镜版）
+# VibeCoding Animation（341 画风 × 124 镜头卡 · 全开源可视化动画工作流）
 
 一个**完全免费开源**的 Remotion 代码视频创作插件 / Agent Skill，深度融合了两大开源生态：
 
@@ -43,13 +43,13 @@ python skills/video-shotcraft/scripts/catalog_cli.py list --type shot --category
 
 ### Antigravity 插件安装
 ```bash
-git clone https://github.com/dengouxiong-source/video-shotcraft-studio.git ~/.gemini/config/plugins/video-shotcraft
+git clone https://github.com/dengouxiong-source/vibecoding-animation.git ~/.gemini/config/plugins/video-shotcraft
 ```
 
 ### Claude Code / Codex Skill 安装
 ```bash
-git clone https://github.com/dengouxiong-source/video-shotcraft-studio.git video-shotcraft-studio
-ln -s "$(pwd)/video-shotcraft-studio/skills/video-shotcraft" ~/.claude/skills/video-shotcraft
+git clone https://github.com/dengouxiong-source/vibecoding-animation.git vibecoding-animation
+ln -s "$(pwd)/vibecoding-animation/skills/video-shotcraft" ~/.claude/skills/video-shotcraft
 ```
 
 ### 重新生成可视化挑选器（新增自定义画风或镜头卡后运行）
@@ -62,7 +62,7 @@ python scripts/build_director_picker.py
 ## 目录结构
 
 ```text
-video-shotcraft-custom/
+vibecoding-animation/
 ├── director-picker.html                   # 离线可视化导演选镜台（双击直接打开）
 ├── plugin.json                            # Antigravity 插件清单
 ├── LICENSE                                # Apache-2.0（video-shotcraft 及本仓库新增脚本）

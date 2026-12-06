@@ -88,7 +88,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Director Picker · 341 画风 × 124 镜头卡离线选镜台</title>
+<title>VibeCoding Animation · 341 画风 × 124 镜头卡离线选镜台</title>
 <style>
 :root {
   --bg: #0c0f17; --panel: #141926; --panel2: #1b2234; --ink: #eef2ff; --muted: #93a0bd;
@@ -242,7 +242,7 @@ input[type="search"] { width: min(320px, 100%); }
   <div class="wrap">
     <div class="head-row">
       <div>
-        <h1>🎬 Director Picker <span class="badge">341 画风 × 124 镜头卡</span></h1>
+        <h1>🎬 VibeCoding Animation <span class="badge">341 画风 × 124 镜头卡</span></h1>
         <p class="sub">全开源离线导演选镜台：融合 <b>video-shotcraft</b>（Remotion 镜头配方）与 <b>code-animation-prompts</b>（341 种画风与 196 张实景静帧）。勾选后一键复制指令给 AI，零随机出片。</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
