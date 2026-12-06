@@ -1,18 +1,19 @@
 {
   "name": "video-shotcraft",
   "displayName": "VibeCoding Animation (201 Styles × 124 Shots)",
-  "description": "Open-source Remotion video studio combining 201 visual style prompts (100% with verified reference stills), 124 Remotion shot-card recipes, an offline/online visual Director Picker (director-picker.html), mandatory interactive shot selection, Freesound CC0 SFX sourcing, and a multi-track motion workbench.",
-  "version": "1.3.0",
+  "description": "Open-source Remotion video studio combining 201 visual style prompts (100% with verified reference stills) and 124 Remotion shot-card recipes (150 embedded MP4 previews), supporting both Manual Director Selection and AI Auto-Curate Mode (unified style & cohesive shots), Freesound CC0 SFX sourcing, and a multi-track motion workbench.",
+  "version": "1.4.0",
   "author": {
     "name": "dengouxiong-source (based on Vincent Wei & XiaoyeCodes)",
     "url": "https://github.com/dengouxiong-source/vibecoding-animation"
   },
-  "homepage": "https://github.com/dengouxiong-source/vibecoding-animation",
+  "homepage": "https://dengouxiong-source.github.io/vibecoding-animation/",
   "repository": "https://github.com/dengouxiong-source/vibecoding-animation",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "用 video-shotcraft 做一支 20 秒 1080P 短片（先让我选画风、开场、运镜、转场和收尾）",
-    "用 Z1 水墨画风 + text-as-mask 开场 + card-stack 中段 + whip-pan 转场制作宣传片",
-    "帮我检索粒子、中国风或赛博风格的画风编号与镜头卡"
+    "用 video-shotcraft 的 AI 自动模式，帮我做一支 20 秒 1080P 产品宣传片（自动选统一画风和协调动画）",
+    "用 video-shotcraft 做一支 20 秒 1080P 短片（人工选择模式，先让我选画风、开场、运镜、转场和收尾）",
+    "用 C1 水墨晕开 + text-as-mask 开场 + card-stack 中段 + whip-pan 转场制作宣传片",
+    "帮我检索粒子、中国风或蓝图风格的画风编号与镜头卡"
   ]
 }

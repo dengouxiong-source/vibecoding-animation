@@ -1,21 +1,20 @@
 ---
 name: video-shotcraft
-description: Create cinematic product & creative videos with Remotion by combining 201 visual style prompts (100% with reference stills) and 124 Remotion shot-card recipes (video-shotcraft), with a visual Director Picker (director-picker.html), mandatory interactive Director Shot Selector (Style / Opening / Mid-Camera / Transitions / Outro), beat sync and Freesound SFX. 融合 201 种全实景可视化画风提示词（100% 附静帧）与 124 张 Remotion 镜头配方卡，支持可视化挑选器与开工前强制选镜（画风/开场/运镜/转场/收尾）；用户要做 Remotion 视频、选画风与镜头、制作单镜头或配音效时使用。
+description: Create cinematic product & creative videos with Remotion by combining 201 visual style prompts (100% with reference stills) and 124 Remotion shot-card recipes (video-shotcraft), supporting two complete workflows: Manual Director Selection (via visual Director Picker or interactive Q&A) and AI Auto-Curate Mode (AI selects one unified visual style and cohesive shot sequence tailored to the task), plus beat sync and Freesound SFX. 融合 201 种全实景可视化画风（100% 附静帧）与 124 张 Remotion 镜头配方卡（含动态视频预览），支持「人工选择」与「AI 自动选择（自动匹配全片统一画风与协调动画）」双模式全流程；在 AI 中一句话即可触发制作 Remotion 视频、选画风与镜头、单镜头或配音效。
 ---
 
 <!--
   Notice: Open-source integration of Vincentwei1021/video-shotcraft (Apache-2.0) and
   XiaoyeCodes/code-animation-prompts (assets/style-library/, original free-sharing & third-party licenses preserved).
-  Changes: Added unified offline visual Director Picker (director-picker.html), unified catalog CLI (scripts/catalog_cli.py),
-  and mandatory Style × Shot interactive selection workflow (references/shot-selector.md).
+  Changes: Added unified online/offline visual Director Picker (index.html / director-picker.html) with 201 verified stills
+  and 150 embedded MP4 shot previews, unified catalog CLI (scripts/catalog_cli.py), and Dual-Mode workflow
+  (Manual Director Selection + AI Auto-Curate Unified Style & Motion) in references/shot-selector.md.
 -->
 
 # video-shotcraft：201 实景画风 × 124 镜头卡电影感代码视频工作流
 
-一个自包含的制作能力库：124 张镜头配方卡（附 demo 实现源码与动态样片
-画廊）、一支已验收的完整宣传片模板、可复用组件、Freesound 音效选材工具与 BGM 备选、六阶段工作流。
-当前 focus 是 web/桌面产品宣传片，但镜头卡本身是通用动效词汇——
-也可以单独抽卡做任意视频里的单个镜头。
+一个自包含的制作能力库：201 种全实景画风提示词（100% 附参考静帧）+ 124 张镜头配方卡（150 个动态样片预览 + demo 实现源码）、一支已验收的完整宣传片模板、可复用组件、Freesound CC0 音效选材工具与六阶段工作流。
+在 AI 对话中**只需一句话**即可触发制作，既可做产品宣传片、科普/品牌/创意短片，也可单独抽卡做任意视频里的单个镜头。
 
 ## 调用时先判断任务范围
 
@@ -26,91 +25,53 @@ description: Create cinematic product & creative videos with Remotion by combini
 用户已指定音频时沿用该文件，需要测量则执行 `analyze`，不自动搜索替代声音。
 单纯调整 BGM 走 sound-design 的 BGM 流程；静音或明确不要音效时不触发 SFX 搜索。
 
-**新制作完整宣传片**时，先按以下规则确认镜头配方与创作模式：
+---
 
-### 默认规则：先走「导演前置选镜模式（201 实景画风 × 124 镜头卡 · 零随机）」
+## 完整制作双模式：人工选择 vs AI 自动选择
 
-除非用户已经贴出了离线挑选器 `director-picker.html` 导出的锁定配方、在首句已写明完整画风与四段镜头卡，或明确声明“直接用 Ink Press 模板 / 你全权随机决定”，否则**制作任何新短片前都必须先读 `references/shot-selector.md`**，调用交互多选题工具（如 `ask_question`）一次性让用户选定：
+新制作完整视频时，完整流程支持 **两种核心模式**（均共享 201 实景画风 × 124 镜头卡、真实素材优先、CC0 音效卡拍与独立子代理终检全套质量红线）：
 
-1. **视觉画风与皮肤（Style）**（产品原生品牌色板，或 201 种全实景画风库编号如 `B3` / `C1` / `Z5` / `R1` / `H1` / `X14` / `X17` / `X31` / `K1`）
-2. **开场镜头（Opening）**（单选）
-3. **中段运镜与核心展示（Mid-Section & Camera）**（多选 2–4 个）
-4. **转场方式（Transitions）**（单选锁定全片转场语法）
-5. **收尾镜头（Outro）**（单选）
+### 开工直达判定（能直接判定时不多问）
+- **已给锁定配方 / 指定画风与镜头**（例如用户直接贴出选镜台 `director-picker.html` / 在线选镜台导出的指令，或首句已写明具体画风编号和镜头卡）→ **直接进入「模式 A：人工选择（已锁定）」**，立即写入 `DESIGN_SPEC.md` 执行；
+- **已声明交由 AI 自动选型**（例如“用 AI 自动模式做一个 20 秒的 XX 宣传片” / “你帮我自动选一套统一画风和动画直接做”）→ **直接进入「模式 B：AI 自动选择」**，不打断用户，自动定调并一气呵成完成交付；
+- **已点名 Ink Press 模板**（例如“用 Ink Press 模板做宣传片”）→ 直接完整阅读 `template/TEMPLATE.md` 按模板路线执行；
+- **用户只说了一句话需求、未指明模式**（例如“帮我做一个 20 秒的 XX 产品动画视频”）→ **先用交互单选工具（如 `ask_question`）问这 1 题二选一**：
+  1. **人工选择模式（推荐精细控盘）**：亲手选定视觉画风 + 开场 + 中段运镜 + 转场 + 收尾（可去选镜台看图/看片勾选，或在对话里一步点选）；
+  2. **AI 自动选择模式（一句话省心直出）**：AI 根据任务主题与受众，自动锁定 **1 套全片统一的视觉画风** + **一整套风格协调的镜头与转场**，全程自动编码、配音、质检并交付成片。
 
-选定后使用 `python "<技能目录>/scripts/catalog_cli.py" show <编号或卡名>` 按需读取画风提示词与镜头卡全文（及对应 `demos/` TSX 源码），立刻写入 `DESIGN_SPEC.md` 的 `Locked Shot Plan`，后续直接按 `references/pipeline.md` 连续执行到位（**禁止擅自更换用户已锁定的画风、开场、运镜、转场或收尾**）。用户也可随时双击打开 `director-picker.html` 离线看图勾选导出指令。
+### 模式 A：人工选择模式（Manual Director Selection · 零随机）
+1. 读 `references/shot-selector.md` §1–§3；
+2. 用户任选其一完成选型：
+   - **可视化选镜台**：在线版 https://dengouxiong-source.github.io/vibecoding-animation/ 或双击本地 `director-picker.html`，看图选画风、悬停看 150 条 MP4 动态预览选镜头，一键复制配方粘贴给 AI；
+   - **对话内一步点选**：Agent 调用交互多选题工具（`ask_question`）一次性让用户选定：① 视觉画风（1 套）② 开场镜头（单选）③ 中段运镜与核心展示（多选 2–4 个）④ 转场方式（单选锁定）⑤ 收尾镜头（单选）。
+3. 使用 `python "<技能目录>/scripts/catalog_cli.py" show <编号或卡名>` 按需读取画风提示词与每张镜头卡的 `demos/` TSX 源码，写入 `DESIGN_SPEC.md` 的 `Locked Shot Plan`，随后按 `references/pipeline.md` 连续推进到位（**严禁擅自更换用户已锁定的画风或镜头**）。交付后支持“只替换开场/转场/画风”，其余镜头保持不动。
 
-### 其他三种原有模式（仅当用户明确指定时切换）
+### 模式 B：AI 自动选择模式（AI Auto-Curate · 统一画风与动画）
+1. 读 `references/shot-selector.md` §2–§4 与 `references/pipeline.md`；
+2. **统一画风与动画铁律（禁止东拼西凑）**：
+   - 先分析任务主题、产品/内容定位、受众与情绪基调（若提供了真实网页/项目，先做只读页面检查提取视觉线索）；
+   - 通过 `catalog_cli.py search / list` 检索，从 **201 种实景画风库中只选定 1 套最契合任务的统一主画风**（真实软件/Web 产品也可采用「产品原生设计系统 + 1 套克制材质皮肤」），全片所有镜头的底色、主辅色板、字体、材质与光效严格统一；
+   - 从 **124 张镜头配方卡中按能量曲线自动编排一整套风格协调的镜头**：1 个开场 + 2–4 个中段运镜（同一种动效手法全片只当一次主角，不重复）+ **1 套全片统一的转场语法** + 1 个收尾；
+   - 同样必须用 `catalog_cli.py show` 读取该画风完整提示词与每张选中镜头卡的 `demos/` TSX 源码（严禁凭印象手写降档），将 AI 选定的统一方案与选型依据完整写入 `DESIGN_SPEC.md` 的 `Locked Shot Plan`；
+3. 锁定后**不逐阶段打断用户确认**，连续完成素材准备、Remotion 编码、Freesound CC0 音效卡拍、双版渲染（带 BGM / 无 BGM）与独立子代理逐帧终检直至交付成片，并在交付说明中简明列出本次 AI 选定的「统一画风编号 + 四段镜头配方」，方便用户后续局部微调。
 
-1. **直接使用模板**：保持 Ink Press 原有替换流程。读 `template/TEMPLATE.md`，
-   按既有镜头结构替换目标产品的截图、文案和品牌信息。
-2. **自主自由创作（用户明确说“你全权决定/跳过选镜”时）**：读 `references/pipeline.md`。Agent 自主决定视觉方向、镜头映射、分镜、素材和音频，连续推进到成片。
-3. **深度共同创作（用户明确需要逐轮审简报与 styleframe 时）**：读 `references/guided-free-creation.md`，由用户依次确认产品简报、需求决策、视觉方向、镜头映射和最终分镜后再进入制作。
+### 专项模式（按需触发）
+- **深度共同创作（仅当用户明确要求逐轮审简报与 styleframe 时）**：读 `references/guided-free-creation.md`，依次确认产品简报、视觉方向、镜头映射与最终分镜后再进入制作；中途用户说“直接做/切换 AI 自动”时立即切回自动连续推进。
+- **模板路线（点名 Ink Press 模板时）**：完整阅读 `template/TEMPLATE.md`，按既有镜头结构替换目标产品的截图、文案和品牌信息。
+- **单镜头 / 单动效**：用户明确点名 1 张或数张镜头卡做局部镜头时，按 Gallery 索引读取配方卡与对应 demo TSX 源码直接适配目标素材。
 
-用户提供了项目路径、网址、录屏或页面截图但尚未选模式时，先做一次**最小、
-只读的产品检查**：了解产品定位、主要功能、页面视觉、可展示状态和素材风险；
-不修改业务项目、不采集敏感数据、不写视频代码。检查后给出三种模式，并说明：
+## 核心玩法速览
 
-- Ink Press 是否适合该产品、适合与不适合的具体依据；
-- 自主自由创作与共同创作各自是否适合、预计会保留哪些产品视觉线索；
-- Agent 推荐哪一种模式及其依据和取舍。
+1. **人工选择完整片**：想精细掌控每一段画风与镜头 → 选镜台勾选或对话一步点选 → `references/shot-selector.md` + `references/pipeline.md`。
+2. **AI 自动选择完整片**：一句话交代任务，交由 AI 自动选定统一画风与协调镜头一气呵成 → `references/shot-selector.md` §4 + `references/pipeline.md`。
+3. **模板 / 深度共同创作**：按需读 `template/TEMPLATE.md` 或 `references/guided-free-creation.md`。
+4. **单镜头 / 仅配音效**：抽单张镜头卡配 demo 源码，或直接读 `references/sound-design.md` + `references/sfx-sourcing.md`。
 
-然后明确询问：**“根据上面的产品检查，我推荐使用 ×× 模式。要按这个模式继续吗？”**
-同时告知用户：可前往 https://vincentwei1021.github.io/video-shotcraft/
-浏览动态样片，并挑选希望在视频中使用的动效镜头。
+## 人工选择与 AI 自动选择的边界
 
-用户尚未提供可检查的项目或页面时，简要介绍三种模式再询问；不要仅因 Ink Press
-是现成模板就默认推荐它。
+**AI 自动选择**把选型、视觉定调与工程执行交给 Agent：Agent 必须严格遵守「**单一统一主画风 + 单一转场语法 + 风格协调的四段镜头**」，读取真实画风提示词与 demo 源码后将决策写入 `DESIGN_SPEC.md` 并一气呵成推进至终检交付；除非缺少无法安全推断的必要输入，否则不中途反复暂停提问。用户已有的明确要求始终是最高约束，不得覆盖。
 
-- 用户选择模板：完整阅读 `template/TEMPLATE.md`，按原模板流程执行。
-- 用户选择自主自由创作：完整阅读 `references/pipeline.md`，Agent 自主推进，不逐阶段等待确认。
-- 用户选择共同创作：完整阅读 `references/guided-free-creation.md`，按其中的确认节点协作。
-- 用户尚未决定：停在此处等待选择；不要默认替用户选择，也不要开始制作。
-
-**例外一：用户已点名 Ink Press 模板时，视为模板模式已选定。**
-例如“用 Ink Press 模板给我的产品做宣传片”。此时不要再询问，直接完整阅读
-`template/TEMPLATE.md` 按模板路线执行。
-
-**例外二：用户已明确指定要使用或参考某些镜头卡时，镜头约束已经选定。**
-例如“用 `deck-deal-flyin` 和 `row-embed` 做这支视频”或“参考
-`spotlight-hero-card` 的效果”。此时不要介绍模板、也不要询问是否使用模板；
-按 Gallery 名称解析规则确认指定镜头，完整阅读每张卡，并按卡片的“参考实现”
-定位准确 demo 源码。单镜头可在目标素材明确后执行；完整宣传片若尚未说明采用
-自主自由创作还是共同创作，只询问这两种模式，指定镜头作为后续制作约束，不自动
-等同于共同创作。
-
-## 四种用法
-
-1. **完整宣传片（模板路线）**：想要和模板片高度相似的效果 →
-   读 `template/TEMPLATE.md`，按“换产品复现指南”替换素材逐镜头适配。
-2. **完整宣传片（自主自由创作）**：要新风格并授权 Agent 自主决定 → 读
-   `references/pipeline.md`，从产品理解连续推进到终检，中途不逐阶段等待确认。
-3. **完整宣传片（共同创作）**：要参与关键决策 → 读
-   `references/guided-free-creation.md`，确认产品简报、需求决策、视觉方向、
-   镜头映射和最终分镜；放行后从流水线的最终素材采集继续。
-4. **单镜头/单动效**：从 `references/shots/` 选卡（或让用户在
-   `gallery/` 画廊里挑），读卡全文并按“参考实现”定位准确 demo 源码，
-   适配到目标素材。
-
-## 自主自由创作与共同创作的边界
-
-**自主自由创作**把创意和工程决策交给 Agent。Agent 从项目内容动态推导产品重点、
-视觉方向、镜头映射、分镜、素材处理与音频方案，记录关键判断后直接执行；除非缺少
-无法安全推断的必要输入，否则不提问、不逐阶段暂停，也不要求用户确认中间产物。
-用户已有的明确要求始终是约束，不能被 Agent 的默认选择覆盖。
-
-**共同创作**才使用逐阶段确认。默认读 `references/guided-free-creation.md`，每轮只问
-1–3 个最能减少返工的问题，并在产品简报、需求决策、视觉方向、镜头映射和最终分镜
-处暂停等待用户确认。用户确认业务与创意方向；Agent 自主完成采集方式、实现参数、
-SFX 钉帧、Remotion 工程、渲染和技术 QA。
-
-共同创作中，用户明确说“你全权决定”或“跳过确认直接做”时，切换为自主自由创作
-并记录这一选择；不要一边声称自主推进，一边继续要求逐阶段确认。
-
-功能到镜头的映射只是“选用哪些运动语法”，不是完整分镜。共同创作确认映射后，
-Agent 必须继续给出镜头顺序、时长、具体画面、页面状态、素材来源、字幕、转场和
-SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery 复制镜头名时，只需
-提供卡名或“卡名 · 样式名”，Agent 负责读取本地配方卡和 demo 源码。
+**人工选择**把「画风与镜头决策权」完全交给用户（选镜台一键导入或对话一步点选），确认写入 `Locked Shot Plan` 后 Agent 同样连续推进实现与验收，不擅自更改任何已锁定选项。只有用户明确要求 **深度共同创作** 时，才按 `references/guided-free-creation.md` 逐阶段停下来审简报与 styleframe。
 
 ## 核心理念
 
@@ -236,9 +197,9 @@ node workbench/scripts/open.mjs <成片工程目录>   # 链接工程 → 起 de
 
 | 时机 | 读 |
 |------|----|
-| 项目启动（默认） | 先读 `references/shot-selector.md`，用交互多选题让用户选定开场/中段运镜/转场/收尾并锁入 `DESIGN_SPEC.md`，再按 `pipeline.md` 执行 |
-| 自主自由创作（用户明确授权跳过选镜） | pipeline.md（Agent 自主完成阶段 0–7，不逐阶段等待确认） |
-| 深度共同创作 | guided-free-creation.md（确认阶段 0–3），再从 pipeline.md 阶段 4 继续 |
+| 项目启动（人工选择模式） | 先读 `references/shot-selector.md` §1–§3（选镜台导入或对话点选锁定画风与四段镜头并写入 `DESIGN_SPEC.md`），再按 `pipeline.md` 执行 |
+| 项目启动（AI 自动选择模式） | 先读 `references/shot-selector.md` §2–§4（AI 自动锁定 1 套统一主画风 + 协调的四段镜头写入 `DESIGN_SPEC.md`），再按 `pipeline.md` 全自动执行 |
+| 深度共同创作（按需） | guided-free-creation.md（逐轮确认阶段 0–3），再从 pipeline.md 阶段 4 继续 |
 | 用户已选 BGM | music-beat-sync.md（先分析再分镜） |
 | 走模板路线 | template/TEMPLATE.md 全文 |
 | 分镜设计 | sequences/ 桥段模板（全片骨架先填空）；shots/ 全部 frontmatter；选中的卡读全文 |

@@ -257,7 +257,7 @@ input[type="search"] { width: min(320px, 100%); }
     <div class="head-row">
       <div>
         <h1>🎬 VibeCoding Animation <span class="badge">201 实景画风 × 124 动态镜头卡</span></h1>
-        <p class="sub">全开源可视化导演选镜台：201 种 100% 实景静帧画风 × 124 张 Remotion 镜头配方卡（150 条内置动态视频预览，悬停播放、点击全屏）。勾选后一键复制指令给 AI，零随机出片。</p>
+        <p class="sub">全开源可视化导演选镜台：201 种 100% 实景静帧画风 × 124 张 Remotion 镜头配方卡（150 条内置动态视频预览，悬停播放、点击全屏）。支持「人工勾选锁定」与「AI 自动统一画风与动画」双模式，AI 内一句话即可调用。</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <a class="btn" href="https://github.com/dengouxiong-source/vibecoding-animation" target="_blank">⭐ GitHub 仓库</a>
@@ -305,7 +305,8 @@ input[type="search"] { width: min(320px, 100%); }
           <option value="1:1 方形 (1080x1080)">1:1 方形</option>
         </select>
         <button class="btn" id="clearBtn">清空</button>
-        <button class="btn primary" id="exportBtn">📋 导出导演指令给 AI</button>
+        <button class="btn" id="autoExportBtn" title="只需填写主题，让 AI 自动选定一套统一画风与协调动画">🤖 导出 AI 自动指令</button>
+        <button class="btn primary" id="exportBtn">📋 导出人工锁定指令</button>
       </div>
     </div>
   </div>
@@ -629,7 +630,7 @@ function buildPrompt() {
   const dur = document.getElementById('durSelect').value;
   const ratio = document.getElementById('ratioSelect').value;
   const lines = [
-    `请使用 video-shotcraft 插件，严格按以下我锁定的导演配方制作一支 Remotion 短片（严禁擅自更换我选定的画风、开场、中段运镜、转场或收尾）：`,
+    `请使用 video-shotcraft 插件（人工选择模式），严格按以下我锁定的导演配方制作一支 Remotion 短片（严禁擅自更换我选定的画风、开场、中段运镜、转场或收尾）：`,
     ``,
     `- **主题**：${topic}`,
     `- **规格**：${dur}，${ratio}，30fps，带 Freesound CC0 音效与 BGM（同时交付无 BGM 版）`,
@@ -643,6 +644,13 @@ function buildPrompt() {
     `请先用 scripts/catalog_cli.py show 完整读取上述每个画风提示词与镜头配方卡及其 demos/ 参考源码，写入 DESIGN_SPEC.md 锁定，再实现 Remotion 工程、渲染 MP4 并完成独立终检。`,
   ];
   return lines.join('\n');
+}
+
+function buildAutoPrompt() {
+  const topic = document.getElementById('topicInput').value.trim() || '我的产品宣传片';
+  const dur = document.getElementById('durSelect').value;
+  const ratio = document.getElementById('ratioSelect').value;
+  return `请使用 video-shotcraft 的「AI 自动选择模式」，帮我制作一支 ${dur}、${ratio}（30fps）的「${topic}」Remotion 动画短片：请根据主题自动从 201 画风库中锁定 1 套全片统一的主画风，并从 124 张镜头卡中编排协调的开场、中段运镜、统一转场与收尾（写入 DESIGN_SPEC.md 并读取真实 demo 源码），配 Freesound CC0 音效，直接渲染成片（含无 BGM 版）并完成独立终检。`;
 }
 
 function render() {
@@ -665,7 +673,13 @@ document.getElementById('clearBtn').onclick = () => {
   render();
 };
 document.getElementById('exportBtn').onclick = () => {
+  document.querySelector('#exportModal h2').textContent = '📋 人工锁定导演配方指令（直接发给 AI 即可按配方制作）';
   document.getElementById('exportText').value = buildPrompt();
+  document.getElementById('exportModal').classList.add('open');
+};
+document.getElementById('autoExportBtn').onclick = () => {
+  document.querySelector('#exportModal h2').textContent = '🤖 AI 自动选择模式 · 一句话指令（直接发给 AI 即可自动统一画风与动画）';
+  document.getElementById('exportText').value = buildAutoPrompt();
   document.getElementById('exportModal').classList.add('open');
 };
 document.getElementById('closeModal').onclick = () => document.getElementById('exportModal').classList.remove('open');
