@@ -1,0 +1,37 @@
+video-shotcraft-custom (Open-Source Director Studio Edition)
+
+This repository is a free, open-source integration of two upstream community projects.
+All upstream copyright notices, attribution records, and license terms are preserved intact.
+
+========================================================================
+1. video-shotcraft (Remotion Shot Cards, Pipeline, Workbench, SFX CLI)
+========================================================================
+- Upstream: https://github.com/Vincentwei1021/video-shotcraft
+- Copyright: Copyright 2026 Wei Yihao
+- License: Apache License, Version 2.0 (see root LICENSE)
+- Modifications in this repository:
+  * Added Director Shot Selector workflow (`skills/video-shotcraft/references/shot-selector.md`)
+    and unified offline visual picker (`director-picker.html`, `scripts/build_director_picker.py`)
+    and unified CLI (`skills/video-shotcraft/scripts/catalog_cli.py`).
+  * Packaged as an Antigravity plugin (`plugin.json`, `assets/logo.svg`).
+  * Removed upstream personal QR codes, sponsor images, and third-party `.mp3` files not
+    covered by Apache-2.0.
+
+========================================================================
+2. code-animation-prompts (341 Visual Style Prompts & 196 Reference Stills)
+========================================================================
+- Location: `skills/video-shotcraft/assets/style-library/`
+- Upstream: https://github.com/XiaoyeCodes/code-animation-prompts
+- Original curator: Bilibili 俯仰观照 (https://space.bilibili.com/3690990015613855/)
+- Skill packaging & maintenance: XiaoyeCodes
+- Community reference images (K1-K3): Strange Leo (@strangeyu911-tech)
+- Bundled third-party MIT libraries (preserved in `assets/style-library/library/第三方许可/`):
+  * Lemo-Opuscar — MIT License, Copyright (c) 2026 LemoLab
+  * mg-styles-15 — MIT License, Copyright (c) 2026 Vincentwei1021
+  * code-video — MIT License, Copyright (c) 2026 Bae-ChangHyun
+- Sharing & License terms:
+  Preserved verbatim in `skills/video-shotcraft/assets/style-library/CODE-ANIMATION-PROMPTS-LICENSE.md`,
+  `attribution.md`, and `library/许可与来源.md`.
+  FREE TO USE AND SHARE OPENLY. Do NOT package or sell this collection as paid courses,
+  paid skills, or commercialized prompt packs. This mixed-source directory is NOT relicensed
+  under Apache-2.0 or MIT as a whole; each component retains its original license.

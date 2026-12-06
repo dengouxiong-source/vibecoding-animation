@@ -1,0 +1,18 @@
+{
+  "name": "video-shotcraft",
+  "displayName": "Video Shotcraft Studio (341 Styles × 124 Shots)",
+  "description": "Open-source Remotion video studio combining 341 visual style prompts (196 reference stills), 124 Remotion shot-card recipes, an offline visual Director Picker (director-picker.html), mandatory interactive shot selection, Freesound CC0 SFX sourcing, and a multi-track motion workbench.",
+  "version": "1.2.0",
+  "author": {
+    "name": "Open-Source Community Edition (based on Vincent Wei & XiaoyeCodes)",
+    "url": "https://github.com/Vincentwei1021/video-shotcraft"
+  },
+  "homepage": "https://github.com/dengouxiong-source/video-shotcraft-studio",
+  "repository": "https://github.com/dengouxiong-source/video-shotcraft-studio",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "用 video-shotcraft 做一支 20 秒 1080P 短片（先让我选画风、开场、运镜、转场和收尾）",
+    "用 Z1 水墨画风 + text-as-mask 开场 + card-stack 中段 + whip-pan 转场制作宣传片",
+    "帮我检索粒子、中国风或赛博风格的画风编号与镜头卡"
+  ]
+}
