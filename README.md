@@ -1,14 +1,10 @@
-# VibeCoding Animation（341 画风 × 124 镜头卡 · 全开源可视化动画工作流）
+# VibeCoding Animation
 
 > 🌐 **在线导演选镜台（免下载直接看图选画风与镜头）**：https://dengouxiong-source.github.io/vibecoding-animation/
 
-一个**完全免费开源**的 Remotion 代码视频创作插件 / Agent Skill，深度融合了两大开源生态：
+**像导演一样用代码做动画——告别 AI 黑盒随机出片。**
 
-1. **[video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft)**（Apache-2.0）：提供 **124 张调校好的 Remotion 镜头配方卡（150 个镜头）**、物理缓动/运镜源码、Freesound CC0 音效选材与对齐、动效工作台及独立终检流水线；
-2. **[code-animation-prompts](https://github.com/XiaoyeCodes/code-animation-prompts)**（免费开源分享 + 原第三方许可）：全量整合 **341 种视觉画风与叙事提示词（10 大系列 + 196 张真实参考静帧）**，涵盖国风水墨/剪纸/敦煌、粒子/丝线/雨窗、赛博/美漫/蓝图、杂志版式与 40 种全片叙事模板。
-
-> **为什么做这个融合版？**
-> 解决做 AI 代码动画时的核心痛点——**开场、中段运镜、转场、收尾和画风不再由 AI 黑盒随机决定**，而是由你像导演一样先可视化挑好整套配方，再让 AI 零随机落地成 1080P Remotion 成片。
+内置 **341 种可视化画风（196 张参考静帧）** 与 **124 张调校好的 Remotion 镜头配方卡（150 个镜头）**，支持在浏览器中可视化勾选画风、开场、中段运镜、转场与收尾，一键生成锁定配方交给 AI，稳定交付 1080P 成片、多轨动效工作台与 Freesound CC0 音效。
 
 ---
 
